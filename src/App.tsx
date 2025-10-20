@@ -3,9 +3,11 @@ import viteLogo from '/vite.svg'
 import './App.css'
 import {useHistoricalState} from "./useHistoricalState.ts";
 import {useEffect} from "react";
+import type {Todo} from "./types.ts";
+import {TodoPanel} from "./TodoPanel.tsx";
 
 function App() {
-  const [state, setState, undo, canUndo, redo, canRedo] = useHistoricalState<string>("");
+  const [todos, setTodos, undo, canUndo, redo, canRedo] = useHistoricalState<Todo[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -39,7 +41,10 @@ function App() {
       <h1>Vite + React</h1>
       <button onClick={undo} disabled={!canUndo}>Undo</button>
       <button onClick={redo} disabled={!canRedo}>Redo</button>
-      <input value={state} onChange={e => setState(e.target.value)} />
+      <div className={"todo-panel"}>
+        <TodoPanel todos={todos} onChange={setTodos}/>
+      </div>
+      <button onClick={() => setTodos(prevTodos => [...prevTodos, {done: false}])}>Add</button>
     </>
   )
 }
